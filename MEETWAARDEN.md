@@ -1,5 +1,7 @@
 # Extra meetwaarden voor Renson Flux
 
+Versie 1.1.1 herstelt de import van PERCENTAGE uit homeassistant.const.
+
 Deze experimentele uitbreiding gebruikt de bestaande lokale Renson Flux-integratie. Ze leest de antwoorden van de bestaande routes sensors, ventilation en global. Er worden geen nieuwe bedieningsopdrachten verstuurd.
 
 ## Installatie

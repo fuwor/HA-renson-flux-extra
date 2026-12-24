@@ -7,7 +7,7 @@ import logging
 
 import requests
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import EntityCategory, PERCENT, UnitOfTemperature, UnitOfVolumeFlowRate
+from homeassistant.const import EntityCategory, PERCENTAGE, UnitOfTemperature, UnitOfVolumeFlowRate
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator
 
 from .measurement_values import leaves, measurement_kind, numeric
@@ -22,7 +22,7 @@ _UNITS = {
     "rpm": ("rpm", None),
     "co2": ("ppm", SensorDeviceClass.CO2),
     "voc": (None, None),
-    "humidity": (PERCENT, SensorDeviceClass.HUMIDITY),
+    "humidity": (PERCENTAGE, SensorDeviceClass.HUMIDITY),
 }
 
 
