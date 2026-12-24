@@ -1,6 +1,6 @@
 # Extra meetwaarden voor Renson Flux
 
-Versie 1.1.1 herstelt de import van PERCENTAGE uit homeassistant.const.
+Versie 1.1.2 toont ook de veldnamen en gegevenstypen van het volledige antwoord.
 
 Deze experimentele uitbreiding gebruikt de bestaande lokale Renson Flux-integratie. Ze leest de antwoorden van de bestaande routes sensors, ventilation en global. Er worden geen nieuwe bedieningsopdrachten verstuurd.
 
@@ -15,6 +15,7 @@ Deze experimentele uitbreiding gebruikt de bestaande lokale Renson Flux-integrat
 
 Zoek in de entiteitenlijst ook naar Renson measurement paths. Deze diagnose-entiteit is standaard uitgeschakeld. Schakel haar in en bekijk na het bijwerken de attributen in Ontwikkelaarstools → Toestanden.
 
+- response_paths toont veldnamen en gegevenstypen van het volledige antwoord, tot de ingestelde limiet.
 - endpoint_status toont de uitkomst per gegevensgroep.
 - field_paths toont beschikbare veldnamen, zonder tekstwaarden.
 - numeric_fields toont numerieke velden met hun waarden.

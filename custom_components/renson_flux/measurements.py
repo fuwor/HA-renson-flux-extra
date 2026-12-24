@@ -10,7 +10,7 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, Sen
 from homeassistant.const import EntityCategory, PERCENTAGE, UnitOfTemperature, UnitOfVolumeFlowRate
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator
 
-from .measurement_values import leaves, measurement_kind, numeric
+from .measurement_values import leaves, measurement_kind, numeric, schema_fields
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -40,6 +40,7 @@ class RensonMeasurementsCoordinator(DataUpdateCoordinator):
     def _fetch(self):
         values = {}
         paths = []
+        response_paths = {}
         status = {}
         headers = {"X-API-Key": self.api_key, "Accept": "application/json"}
         for endpoint in _ENDPOINTS:
@@ -49,7 +50,11 @@ class RensonMeasurementsCoordinator(DataUpdateCoordinator):
                 if response.status_code != 200:
                     status[endpoint] = f"HTTP {response.status_code}"
                     continue
-                payload = response.json().get("data")
+                body = response.json()
+                if isinstance(body, dict):
+                    for path, kind in schema_fields(body):
+                        response_paths[".".join((endpoint, *path))] = kind
+                payload = body.get("data") if isinstance(body, dict) else None
                 if not isinstance(payload, (dict, list)):
                     status[endpoint] = "No data object"
                     continue
@@ -61,7 +66,7 @@ class RensonMeasurementsCoordinator(DataUpdateCoordinator):
                         values[(endpoint, *path)] = number
             except (requests.exceptions.RequestException, ValueError, AttributeError):
                 status[endpoint] = "Unavailable"
-        return {"values": values, "status": status, "paths": paths}
+        return {"values": values, "status": status, "paths": paths, "response_paths": response_paths}
 
     async def _async_update_data(self):
         return await self.hass.async_add_executor_job(self._fetch)
@@ -116,9 +121,11 @@ class RensonMeasurementPaths(CoordinatorEntity, SensorEntity):
         values = data.get("values", {})
         return {
             "endpoint_status": data.get("status", {}),
+            "response_paths": dict(list(data.get("response_paths", {}).items())[:250]),
             "field_paths": [".".join(path) for path in data.get("paths", [])[:200]],
             "numeric_fields": {".".join(path): value for path, value in list(values.items())[:150]},
-            "fields_truncated": len(values) > 150 or len(data.get("paths", [])) > 200,
+            "fields_truncated": (len(values) > 150 or len(data.get("paths", [])) > 200
+                                 or len(data.get("response_paths", {})) > 250),
         }
 
 

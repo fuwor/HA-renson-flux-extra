@@ -63,3 +63,30 @@ def measurement_kind(path):
     if (tokens & {"humidity", "vochtigheid", "rh"}) and "absolute" not in tokens:
         return "humidity"
     return None
+
+
+_PRIVATE = {
+    "id", "serial", "number", "warranty", "password", "token", "key", "secret",
+    "mac", "address", "host", "ip", "auth", "credential", "credentials",
+    "email", "ssid",
+}
+
+
+def schema_fields(value, path=(), depth=0):
+    """Describe response fields without including their contents."""
+    if depth > 8:
+        return
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if not _PRIVATE.intersection(words(key)):
+                yield from schema_fields(child, (*path, str(key)), depth + 1)
+    elif isinstance(value, list):
+        if not value:
+            yield path, "array"
+        for index, child in enumerate(value[:5]):
+            yield from schema_fields(child, (*path, str(index)), depth + 1)
+    elif path:
+        kind = ("boolean" if isinstance(value, bool) else
+                "number" if isinstance(value, (int, float)) else
+                "string" if isinstance(value, str) else "null")
+        yield path, kind
